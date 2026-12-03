@@ -1,5 +1,5 @@
-# Keep the build context to tracked course content; data arrives via
-# Renku data connectors, local junk and dev tooling never ships.
+# Keep the build context to tracked course content; course data is fetched
+# from the enacit4r-cdn at build time (docker/Dockerfile)
 .git
 .github
 .serena
