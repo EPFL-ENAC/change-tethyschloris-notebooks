@@ -39,5 +39,19 @@ USER ${NB_UID}
 RUN julia -e 'using IJulia; installkernel("Julia"; \
     env=Dict("JULIA_PROJECT"=>ENV["JULIA_PROJECT"]))'
 
+USER root
+RUN mkdir -p /opt/tc-data/exercise1 /opt/tc-data/exercise2 \
+    && curl -fsSL --retry 3 -o /opt/tc-data/exercise1/Ca_Data.mat \
+        https://enacit4r-cdn.epfl.ch/change-tethyschloris/2026-11-27/Ca_Data.mat \
+    && curl -fsSL --retry 3 -o /opt/tc-data/exercise1/Data_CH-Cha_run.mat \
+        https://enacit4r-cdn.epfl.ch/change-tethyschloris/2026-11-27/Data_CH-Cha_run.mat \
+    && curl -fsSL --retry 3 -o /opt/tc-data/exercise2/Ca_Data.mat \
+        https://enacit4r-cdn.epfl.ch/change-tethyschloris/2026-11-27/Ca_Data.mat \
+    && curl -fsSL --retry 3 -o /opt/tc-data/exercise2/Data_CH-Lae_run.mat \
+        https://enacit4r-cdn.epfl.ch/change-tethyschloris/2026-11-27/Data_CH-Lae_run.mat
+
+COPY --chown=root:root docker/before-notebook.d/ /usr/local/bin/before-notebook.d/
+RUN chmod 0755 /usr/local/bin/before-notebook.d/*
+
 USER ${NB_USER}
 WORKDIR /home/jovyan/work
