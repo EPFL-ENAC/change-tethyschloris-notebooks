@@ -17,7 +17,8 @@ COPY --chown=jovyan:users . /opt/tc-baked
 USER ${NB_UID}
 WORKDIR /opt/tc-baked
 
-ENV JULIA_NUM_PRECOMPILE_TASKS=1 \
+ENV JULIA_CPU_TARGET="generic;sandybridge,-xsaveopt,clone_all;haswell,-rdrnd,base(1);x86-64-v4,-rdrnd,base(1)" \
+    JULIA_NUM_PRECOMPILE_TASKS=1 \
     JULIA_PKG_PRECOMPILE_AUTO=0
 
 RUN --mount=type=secret,id=tethyschloris_pat,uid=1000,gid=1000 \
@@ -50,8 +51,11 @@ RUN mkdir -p /opt/tc-data/exercise1 /opt/tc-data/exercise2 \
     && curl -fsSL --retry 3 -o /opt/tc-data/exercise2/Data_CH-Lae_run.mat \
         https://enacit4r-cdn.epfl.ch/change-tethyschloris/2026-11-27/Data_CH-Lae_run.mat
 
-COPY --chown=root:root docker/before-notebook.d/ /usr/local/bin/before-notebook.d/
-RUN chmod 0755 /usr/local/bin/before-notebook.d/*
+COPY --chown=root:root docker/tc-seed-data.sh /usr/local/bin/tc-seed-data.sh
+RUN touch /etc/jupyter/jupyter_server_config.py \
+    && chmod 0755 /usr/local/bin/tc-seed-data.sh \
+    && echo 'import subprocess; subprocess.run(["bash", "/usr/local/bin/tc-seed-data.sh"], check=False)' \
+        >> /etc/jupyter/jupyter_server_config.py
 
 USER ${NB_USER}
 WORKDIR /home/jovyan/work
