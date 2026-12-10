@@ -16,7 +16,7 @@ for exdir in "$REPO"/exercise*/; do
     for f in "$src"/*; do
         base="$(basename "$f")"
         if [ ! -f "$exdir/data/$base" ]; then
-            install -o "${NB_UID:-1000}" -g "${NB_GID:-100}" -m 0644 "$f" "$exdir/data/$base"
+            install -m 0644 "$f" "$exdir/data/$base"
             echo "tc-seed-data: seeded $name/data/$base"
         fi
     done
