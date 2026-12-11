@@ -656,8 +656,6 @@ isfile(filepath) && rm(filepath)
 # RexmyI : integrated root-exudation / mycorrhizal carbon terms [gC m^-2 day^-1]
 NCDataset(filepath, "c") do ds
 
-high_vegetation = defGroup(ds, "high_vegetation")
-low_vegetation = defGroup(ds, "low_vegetation")
 
 hours = 1:length(Datam)
 defDim(ds, "hours", length(hours))
@@ -710,21 +708,11 @@ defVar(ds, "Ca", Ca, ("hours",))
 
 ### Initial conditions
 
+state = defGroup(ds, "state")
+
 # Hydrologic state variables
+hsv = defGroup(state, "hydrologic")
 
-## Height-dependent state variables - high vegetation
-
-defVar(high_vegetation, "Ci_sun", [Ca[1], Ca[1]], ("crownareas",))
-defVar(high_vegetation, "Ci_shd", [Ca[1], Ca[1]], ("crownareas",))
-defVar(high_vegetation, "In", [0.0, 0.0], ("crownareas",))
-
-## Height-dependent state variables - low vegetation
-
-defVar(low_vegetation, "Ci_sun", [Ca[1], Ca[1]], ("crownareas",))
-defVar(low_vegetation, "Ci_shd", [Ca[1], Ca[1]], ("crownareas",))
-defVar(low_vegetation, "In", [0.0, 0.0], ("crownareas",))
-
-## Shared variables
 O = [
     0.3174,
     0.3180,
@@ -740,56 +728,76 @@ O = [
     0.3398,
     0.3419,
 ]
-defVar(ds, "O", O, ("layerbelowsurface",))
+defVar(hsv, "O", O, ("layerbelowsurface",))
 
-
-defVar(ds, "SWE", 0.0, ())
-defVar(ds, "SND", 0.0, ())
-defVar(ds, "Ts", input_data["Ta"][1] + 2.0, ())
-defVar(ds, "Tdamp", 14.0, ())
-defVar(ds, "In_urb", 0.0, ())
-defVar(ds, "In_rock", 0.0, ())
-defVar(ds, "SP_wc", 0.0, ())
-defVar(ds, "In_Litter", 0.0, ())
-defVar(ds, "In_SWE", 0.0, ())
-defVar(ds, "ros", 0.0, ())
-defVar(ds, "t_sls", 0.0, ())
-defVar(ds, "e_sno", 0.97, ())
-defVar(ds, "tau_sno", 0.0, ())
-defVar(ds, "EK", 0.0, ())
-defVar(ds, "WAT", 0.0, ())
-defVar(ds, "ICE", 0.0, ())
-defVar(ds, "IP_wc", 0.0, ())
-defVar(ds, "ICE_D", 0.0, ())
-defVar(ds, "FROCK", 0.0, ())
-defVar(ds, "Ws_under", 1.0, ())
+defVar(hsv, "SWE", 0.0, ())
+defVar(hsv, "SND", 0.0, ())
+defVar(hsv, "Ts", input_data["Ta"][1] + 2.0, ())
+defVar(hsv, "Tdamp", 14.0, ())
+defVar(hsv, "In_urb", 0.0, ())
+defVar(hsv, "In_rock", 0.0, ())
+defVar(hsv, "SP_wc", 0.0, ())
+defVar(hsv, "In_Litter", 0.0, ())
+defVar(hsv, "In_SWE", 0.0, ())
+defVar(hsv, "ros", 0.0, ())
+defVar(hsv, "t_sls", 0.0, ())
+defVar(hsv, "e_sno", 0.97, ())
+defVar(hsv, "tau_sno", 0.0, ())
+defVar(hsv, "EK", 0.0, ())
+defVar(hsv, "WAT", 0.0, ())
+defVar(hsv, "ICE", 0.0, ())
+defVar(hsv, "IP_wc", 0.0, ())
+defVar(hsv, "ICE_D", 0.0, ())
+defVar(hsv, "FROCK", 0.0, ())
+defVar(hsv, "Ws_under", 1.0, ())
 
 Tdp = 0.0 * ones(FT, n_layers)
-defVar(ds, "Tdp", Tdp, ("layerbelowsurface",))
+defVar(hsv, "Tdp", Tdp, ("layerbelowsurface",))
 
+## Height-dependent state variables - high vegetation
+hsv_H = defGroup(hsv, "high")
+defVar(hsv_H, "Ci_sun", [Ca[1], Ca[1]], ("crownareas",))
+defVar(hsv_H, "Ci_shd", [Ca[1], Ca[1]], ("crownareas",))
+defVar(hsv_H, "In", [0.0, 0.0], ("crownareas",))
+defVar(hsv_H, "Vx", [10, 10], ("crownareas",))
+defVar(hsv_H, "Vl", [10, 10], ("crownareas",))
+
+## Height-dependent state variables - low vegetation
+hsv_L = defGroup(hsv, "low")
+defVar(hsv_L, "Ci_sun", [Ca[1], Ca[1]], ("crownareas",))
+defVar(hsv_L, "Ci_shd", [Ca[1], Ca[1]], ("crownareas",))
+defVar(hsv_L, "In", [0.0, 0.0], ("crownareas",))
+defVar(hsv_L, "Vx", [10, 10], ("crownareas",))
+defVar(hsv_L, "Vl", [10, 10], ("crownareas",))
+
+# Auxiliary variables
+auxiliary = defGroup(ds, "auxiliary")
+vav = defGroup(auxiliary, "vegetation")
 
 # Height-dependent auxiliary variables - high vegetation
-defVar(high_vegetation, "Rrootl", [4000, 3800], ("crownareas",))
+vav_H = defGroup(vav, "high")
+defVar(vav_H, "Rrootl", [4000, 3800], ("crownareas",))
+defVar(vav_H, "TBio", [200, 200], ("crownareas",))
+defVar(vav_H, "hc", [22.0, 22.0], ("crownareas",))
+
+vsv = defGroup(state, "vegetation")
 
 # Height-dependent state variables - high vegetation
-defVar(high_vegetation, "LAI", [0.0, 0.0], ("crownareas",))
-defVar(high_vegetation, "PHE_S", [1, 1], ("crownareas",))
-defVar(high_vegetation, "dflo", [0, 0], ("crownareas",))
-defVar(high_vegetation, "AgeL", [0, 1003], ("crownareas",))
-defVar(high_vegetation, "e_rel", [1.0, 1.0], ("crownareas",))
-defVar(high_vegetation, "hc", [22.0, 22.0], ("crownareas",))
-defVar(high_vegetation, "SAI", [0.2, 0.2], ("crownareas",))
-defVar(high_vegetation, "Nreserve", [1000.0, 1000.0], ("crownareas",))
-defVar(high_vegetation, "Preserve", [100.0, 100.0], ("crownareas",))
-defVar(high_vegetation, "Kreserve", [1000.0, 1000.0], ("crownareas",))
-defVar(high_vegetation, "FNC", [1.0, 1.0], ("crownareas",))
-defVar(high_vegetation, "Vx", [10, 10], ("crownareas",))
-defVar(high_vegetation, "Vl", [10, 10], ("crownareas",))
-defVar(high_vegetation, "TBio", [200, 200], ("crownareas",))
-defVar(high_vegetation, "TdpI", [input_data["Ta"][1] + 2.0, input_data["Ta"][1] + 2.0], ("crownareas",))
-defVar(high_vegetation, "ZR95", [1000, 1000], ("crownareas",))
+vsv_H = defGroup(vsv, "high")
+defVar(vsv_H, "LAI", [0.0, 0.0], ("crownareas",))
+defVar(vsv_H, "PHE_S", [1, 1], ("crownareas",))
+defVar(vsv_H, "dflo", [0, 0], ("crownareas",))
+defVar(vsv_H, "AgeL", [0, 1003], ("crownareas",))
+defVar(vsv_H, "e_rel", [1.0, 1.0], ("crownareas",))
+defVar(vsv_H, "SAI", [0.2, 0.2], ("crownareas",))
+defVar(vsv_H, "Nreserve", [1000.0, 1000.0], ("crownareas",))
+defVar(vsv_H, "Preserve", [100.0, 100.0], ("crownareas",))
+defVar(vsv_H, "Kreserve", [1000.0, 1000.0], ("crownareas",))
+defVar(vsv_H, "FNC", [1.0, 1.0], ("crownareas",))
+defVar(vsv_H, "TdpI", [input_data["Ta"][1] + 2.0, input_data["Ta"][1] + 2.0], ("crownareas",))
+defVar(vsv_H, "ZR95", [1000, 1000], ("crownareas",))
 defVar(
-    high_vegetation,
+    vsv_H,
     "B",
     [
         0.0 694.0 412.0 489.0 10.0 0.0 0.4 0.0;
@@ -797,37 +805,38 @@ defVar(
     ],
     ("crownareas", "carbonpools"),
 )
-
-defVar(high_vegetation, "NupI", zeros(FT, 2, 3), ("crownareas", "nutrient"))
+defVar(vsv_H, "NupI", zeros(FT, 2, 3), ("crownareas", "nutrient"))
 
 # Height-dependent auxiliary variables - low vegetation
-defVar(low_vegetation, "Rrootl", [4907, 5246], ("crownareas",))
+vav_L = defGroup(vav, "low")
+defVar(vav_L, "Rrootl", [4907, 5246], ("crownareas",))
+defVar(vav_L, "hc", [0, 0], ("crownareas",))
+defVar(vav_L, "TBio", [0, 0], ("crownareas",))
 
 # Height-dependent state variables - low vegetation
-defVar(low_vegetation, "PHE_S", [3, 3], ("crownareas",))
-defVar(low_vegetation, "dflo", [0.0, 27], ("crownareas",))
-defVar(low_vegetation, "AgeL", [117.0, 16], ("crownareas",))
-defVar(low_vegetation, "e_rel", [1, 1], ("crownareas",))
-defVar(low_vegetation, "hc", [0, 0], ("crownareas",))
-defVar(low_vegetation, "SAI", [0, 0], ("crownareas",))
-defVar(low_vegetation, "LAI", [0, 0], ("crownareas",))
-defVar(low_vegetation, "Nreserve", [1000.0, 1000.0], ("crownareas",))
-defVar(low_vegetation, "Preserve", [1000.0, 1000.0], ("crownareas",))
-defVar(low_vegetation, "Kreserve", [1000.0, 1000.0], ("crownareas",))
-defVar(low_vegetation, "FNC", [1.0, 1.0], ("crownareas",))
-defVar(low_vegetation, "Vx", [10, 10], ("crownareas",))
-defVar(low_vegetation, "Vl", [10, 10], ("crownareas",))
-defVar(low_vegetation, "TBio", [0, 0], ("crownareas",))
-defVar(low_vegetation, "TdpI", [0, 0], ("crownareas",))
-defVar(low_vegetation, "ZR95", [0, 0], ("crownareas",))
-defVar(low_vegetation, "B", zeros(FT, 2, 8), ("crownareas", "carbonpools"))
-defVar(low_vegetation, "NupI", zeros(FT, 2, 3), ("crownareas", "nutrient"))
+vsv_L = defGroup(vsv, "low")
+defVar(vsv_L, "LAI", [0, 0], ("crownareas",))
+defVar(vsv_L, "PHE_S", [3, 3], ("crownareas",))
+defVar(vsv_L, "dflo", [0.0, 27], ("crownareas",))
+defVar(vsv_L, "AgeL", [117.0, 16], ("crownareas",))
+defVar(vsv_L, "e_rel", [1, 1], ("crownareas",))
+defVar(vsv_L, "SAI", [0, 0], ("crownareas",))
+defVar(vsv_L, "Nreserve", [1000.0, 1000.0], ("crownareas",))
+defVar(vsv_L, "Preserve", [1000.0, 1000.0], ("crownareas",))
+defVar(vsv_L, "Kreserve", [1000.0, 1000.0], ("crownareas",))
+defVar(vsv_L, "FNC", [1.0, 1.0], ("crownareas",))
+defVar(vsv_L, "TdpI", [0, 0], ("crownareas",))
+defVar(vsv_L, "ZR95", [0, 0], ("crownareas",))
+defVar(vsv_L, "B", zeros(FT, 2, 8), ("crownareas", "carbonpools"))
+defVar(vsv_L, "NupI", zeros(FT, 2, 3), ("crownareas", "nutrient"))
 
 # Biogeochemistry auxiliary variables
-defVar(ds, "BLit", [0.0, 0.0], ("crownareas",))
+bav = defGroup(auxiliary, "biogeochemistry")
+defVar(bav, "BLit", [0.0, 0.0], ("crownareas",))
 
-defVar(ds, "RexmyI", zeros(FT, 3), ("nutrient",))
-
+# Biogeochemistry state variables
+bsv = defGroup(state, "biogeochemistry")
+defVar(bsv, "RexmyI", zeros(FT, 3), ("nutrient",))
 end
 
 return nothing
