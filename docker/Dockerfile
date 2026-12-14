@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-ARG JULIA_TAG=x86_64-julia-1.12.7
+ARG JULIA_TAG=x86_64-julia-1.13.5
 FROM quay.io/jupyter/julia-notebook:${JULIA_TAG}
 
 USER root
@@ -34,7 +34,7 @@ RUN julia --project=. --heap-size-hint=5G \
     -e 'using TethysChloris; println("TethysChloris loaded OK")'
 
 USER root
-RUN rm -rf ${NB_PYTHON_PREFIX}/share/jupyter/kernels/julia-1.12
+RUN rm -rf ${NB_PYTHON_PREFIX}/share/jupyter/kernels/julia-1.13
 
 USER ${NB_UID}
 RUN julia -e 'using IJulia; installkernel("Julia"; \
