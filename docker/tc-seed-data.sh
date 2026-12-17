@@ -15,7 +15,16 @@ for exdir in "$REPO"/exercise*/; do
     [ -d "$src" ] || continue
     for f in "$src"/*; do
         base="$(basename "$f")"
-        if [ ! -f "$exdir/data/$base" ]; then
+        if [ -d "$f" ]; then
+            mkdir -p "$exdir/$base"
+            for g in "$f"/*; do
+                gbase="$(basename "$g")"
+                if [ ! -f "$exdir/$base/$gbase" ]; then
+                    install -m 0644 "$g" "$exdir/$base/$gbase"
+                    echo "tc-seed-data: seeded $name/$base/$gbase"
+                fi
+            done
+        elif [ ! -f "$exdir/data/$base" ]; then
             install -m 0644 "$f" "$exdir/data/$base"
             echo "tc-seed-data: seeded $name/data/$base"
         fi
