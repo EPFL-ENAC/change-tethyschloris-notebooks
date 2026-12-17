@@ -9,10 +9,10 @@ if [ -z "${REPO:-}" ]; then
 fi
 
 for exdir in "$REPO"/exercise*/; do
-    [ -d "$exdir/data" ] || continue
     name="$(basename "$exdir")"
     src="/opt/tc-data/$name"
     [ -d "$src" ] || continue
+    mkdir -p "$exdir/data"
     for f in "$src"/*; do
         base="$(basename "$f")"
         if [ -d "$f" ]; then
