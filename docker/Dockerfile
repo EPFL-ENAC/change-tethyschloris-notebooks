@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-ARG JULIA_TAG=x86_64-julia-1.12.7
+ARG JULIA_TAG=x86_64-julia-1.13.5
 FROM quay.io/jupyter/julia-notebook:${JULIA_TAG}
 
 USER root
@@ -34,14 +34,14 @@ RUN julia --project=. --heap-size-hint=5G \
     -e 'using TethysChloris; println("TethysChloris loaded OK")'
 
 USER root
-RUN rm -rf ${NB_PYTHON_PREFIX}/share/jupyter/kernels/julia-1.12
+RUN rm -rf ${NB_PYTHON_PREFIX}/share/jupyter/kernels/julia-1.13
 
 USER ${NB_UID}
 RUN julia -e 'using IJulia; installkernel("Julia"; \
     env=Dict("JULIA_PROJECT"=>ENV["JULIA_PROJECT"]))'
 
 USER root
-RUN mkdir -p /opt/tc-data/exercise1 /opt/tc-data/exercise2 \
+RUN mkdir -p /opt/tc-data/exercise1 /opt/tc-data/exercise2/Files_validation \
     && curl -fsSL --retry 3 -o /opt/tc-data/exercise1/Ca_Data.mat \
         https://enacit4r-cdn.epfl.ch/change-tethyschloris/2026-11-27/Ca_Data.mat \
     && curl -fsSL --retry 3 -o /opt/tc-data/exercise1/Data_CH-Cha_run.mat \
@@ -49,7 +49,9 @@ RUN mkdir -p /opt/tc-data/exercise1 /opt/tc-data/exercise2 \
     && curl -fsSL --retry 3 -o /opt/tc-data/exercise2/Ca_Data.mat \
         https://enacit4r-cdn.epfl.ch/change-tethyschloris/2026-11-27/Ca_Data.mat \
     && curl -fsSL --retry 3 -o /opt/tc-data/exercise2/Data_CH-Lae_run.mat \
-        https://enacit4r-cdn.epfl.ch/change-tethyschloris/2026-11-27/Data_CH-Lae_run.mat
+        https://enacit4r-cdn.epfl.ch/change-tethyschloris/2026-11-27/Data_CH-Lae_run.mat \
+    && curl -fsSL --retry 3 -o /opt/tc-data/exercise2/Files_validation/Res_CH-Lae.mat \
+        https://enacit4r-cdn.epfl.ch/change-tethyschloris/2026-11-27/Res_CH-Lae.mat
 
 COPY --chown=root:root docker/tc-seed-data.sh /usr/local/bin/tc-seed-data.sh
 RUN touch /etc/jupyter/jupyter_server_config.py \
