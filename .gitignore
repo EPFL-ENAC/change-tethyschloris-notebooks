@@ -42,3 +42,22 @@ JuliaLocalPreferences.toml
 !exercise2d/data/Data_CH-Cha_run.mat
 !exercise2d/data/GeoExample.mat
 !exercise2d/data/Ca_Data.mat
+
+# macOS
+.DS_Store
+
+# Local agent/tooling state and notes
+.serena/
+.pr/
+devnotes.md
+
+# Local copy of the package source (resolved from Project.toml at build time)
+/TethysChloris/
+
+# Simulation outputs written by the notebooks
+exercise1/results/
+exercise2/results/
+
+# Large raw FLUXNET downloads used only to regenerate the .mat inputs
+*/data/*.csv
+exercise2/data/EUF_*/
